@@ -37,7 +37,7 @@ export const profile = {
   available: true,
   availability: "Open to freelance and full-time roles",
   /** Public URL of the deployed site. Can be overridden with NEXT_PUBLIC_SITE_URL. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://mohan-portfolio-nextjs.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://mohanavenkatesh.in",
   /** Path or URL to a PDF résumé. Leave empty to hide the link. */
   resumeUrl: "",
   /** Meta description: aim for 140–160 characters. */
