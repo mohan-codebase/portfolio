@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { ButtonLink } from "@/components/button";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { Motion } from "@/components/motion";
-import { ProjectVisual } from "@/components/project-visual";
+import { ProjectPreview, ProjectVisual } from "@/components/project-visual";
 import { featuredProjects, getNextProject, getProject, profile } from "@/content/site";
 import { cn, container, space, stagger } from "@/lib/ui";
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   if (!project) return {};
 
   const url = `/projects/${project.slug}`;
-  // "Glint: Window snapping from the menu bar | Mohan" (the layout adds the name).
+  // The layout adds the name to the browser title.
   const pageTitle = project.seoTitle ?? `${project.title}: ${project.summary.replace(/\.$/, "")}`;
   const title = `${pageTitle} | ${profile.name}`;
   const description = `${project.overview} Built by ${profile.name}, a full-stack developer in ${profile.location.split(",")[0]}.`;
@@ -57,8 +57,7 @@ async function ProjectContent({ params }: Pick<PageProps<"/projects/[slug]">, "p
   if (!project) notFound();
 
   const next = getNextProject(project.slug);
-  const isDevice = project.image?.fit === "device";
-  const gallery = project.gallery ?? [];
+  const gallery = [...(project.walkthrough && project.image ? [project.image] : []), ...(project.gallery ?? [])];
 
   const facts = [
     { label: "Type", value: project.category },
@@ -99,9 +98,14 @@ async function ProjectContent({ params }: Pick<PageProps<"/projects/[slug]">, "p
             <p className="max-w-[28ch] text-[clamp(1.375rem,2.4vw,2rem)] leading-[1.15] font-medium tracking-[-0.025em] text-balance text-muted">
               {project.summary}
             </p>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              {project.releaseUrl && (
+                <ButtonLink href={project.releaseUrl} external>
+                  Downloads
+                </ButtonLink>
+              )}
               {project.href ? (
-                <ButtonLink href={project.href} external>
+                <ButtonLink href={project.href} external variant={project.releaseUrl ? "secondary" : "primary"}>
                   {project.linkLabel ?? "Visit"}
                 </ButtonLink>
               ) : (
@@ -113,12 +117,7 @@ async function ProjectContent({ params }: Pick<PageProps<"/projects/[slug]">, "p
 
         <div className={cn(container, space.block)}>
           <div className="mx-auto max-w-6xl">
-            <ProjectVisual
-              image={project.image}
-              priority
-              sizes={isDevice ? "(min-width: 1024px) 460px, 60vw" : "(min-width: 1200px) 1152px, 100vw"}
-              frameClassName={isDevice ? "aspect-[4/5] items-end sm:aspect-[16/9]" : "aspect-[16/9]"}
-            />
+            <ProjectPreview project={project} priority />
           </div>
         </div>
 
@@ -169,20 +168,27 @@ async function ProjectContent({ params }: Pick<PageProps<"/projects/[slug]">, "p
         {gallery.length > 0 && (
           <section aria-label="Screenshots" className={cn(container, "pb-12 sm:pb-16 lg:pb-20")}>
             <div className={cn("mx-auto grid max-w-6xl gap-x-6 gap-y-12", gallery.length > 1 && "md:grid-cols-2")}>
-              {gallery.map((image) => (
-                <figure key={image.alt}>
-                  <ProjectVisual
-                    image={image}
-                    sizes={gallery.length > 1 ? "(min-width: 768px) 40vw, 80vw" : "(min-width: 1024px) 460px, 60vw"}
-                    frameClassName={
-                      gallery.length > 1 ? "aspect-[4/3] items-center" : "aspect-[4/5] items-center sm:aspect-[16/9]"
-                    }
-                  />
-                  {image.caption && (
-                    <figcaption className="mt-4 text-center label text-muted">{image.caption}</figcaption>
-                  )}
-                </figure>
-              ))}
+              {gallery.map((image, index) => {
+                const wide = index === 0 && gallery.length % 2 === 1;
+                return (
+                  <figure key={image.alt} className={wide && gallery.length > 1 ? "md:col-span-2" : undefined}>
+                    <ProjectVisual
+                      image={image}
+                      sizes={
+                        wide
+                          ? "(min-width: 1024px) 896px, 100vw"
+                          : "(min-width: 1200px) 560px, (min-width: 768px) 46vw, 100vw"
+                      }
+                      frameClassName={
+                        !wide ? "aspect-[4/3] items-center" : "aspect-[4/5] items-center sm:aspect-[16/9]"
+                      }
+                    />
+                    {image.caption && (
+                      <figcaption className="mt-4 text-center label text-muted">{image.caption}</figcaption>
+                    )}
+                  </figure>
+                );
+              })}
             </div>
           </section>
         )}

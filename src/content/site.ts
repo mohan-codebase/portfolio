@@ -8,15 +8,15 @@ import type { StaticImageData } from "next/image";
 
 import type { LogoName } from "@/components/logo";
 
-import atomHomeDark from "./images/atom-home-dark.png";
-import atomHomeAndroidDark from "./images/atom-home-android-dark.png";
-import atomHomeAndroidLight from "./images/atom-home-android-light.png";
-import atomHomeLight from "./images/atom-home-light.png";
+import atomControl from "./images/atom-control.png";
+import atomControlLight from "./images/atom-control-light.png";
+import atomControlSettings from "./images/atom-control-settings.png";
 import glint from "./images/glint.png";
 import glintEditor from "./images/glint-editor.png";
 import glintSettings from "./images/glint-settings.png";
 import senseDark from "./images/sense-dark.png";
 import senseLight from "./images/sense-light.png";
+import tokenBar from "./images/tokenbar.png";
 import ula from "./images/ula.png";
 
 /* -------------------------------------------------------------------------- */
@@ -85,8 +85,8 @@ export type ProjectImage = {
   /** Optional dark-mode variant, shown when the site is in dark mode. */
   dark?: StaticImageData;
   alt: string;
-  /** "cover" fills the frame (websites); "device" centres a portrait screenshot. */
-  fit: "cover" | "device";
+  /** Use "full" for composed screenshots that need their original aspect ratio. */
+  fit: "cover" | "device" | "full";
   /** Short caption, used in a project page's gallery. */
   caption?: string;
 };
@@ -106,9 +106,20 @@ export type Project = {
   image?: ProjectImage;
 };
 
+export type Walkthrough = {
+  duration: number;
+  width: number;
+  height: number;
+  chapters: { start: number; label: string; description: string }[];
+};
+
 /** Featured projects get their own page at /projects/[slug]. */
 export type FeaturedProject = Project & {
   slug: string;
+  /** Release page with installers and platform requirements. */
+  releaseUrl?: string;
+  /** The video and poster live in public/walkthroughs under the project slug. */
+  walkthrough?: Walkthrough;
   /** One or two sentences that open the project page. */
   overview: string;
   /** Short lines listing what the project does. */
@@ -124,34 +135,210 @@ export type FeaturedProject = Project & {
 /** Featured projects are shown large with imagery, in this order. */
 export const featuredProjects: FeaturedProject[] = [
   {
-    slug: "glint",
-    seoTitle: "Glint: macOS window snapping from the menu bar",
-    title: "Glint",
-    summary: "Window snapping from the menu bar.",
+    slug: "atom-control",
+    seoTitle: "Atom Control for Atomberg fans on local Wi-Fi",
+    title: "Atom Control",
+    summary: "Control an Atomberg fan from your phone or computer over local Wi-Fi.",
     overview:
-      "A menu-bar app that snaps windows into place. Drag a window to an edge, or pick a zone from the menu bar.",
+      "Atom Control finds a Renesa Elite fan on your home network. Everyone on the same Wi-Fi can use the dial without creating an account.",
     features: [
-      "Drag a window to an edge or corner to snap it",
-      "Pick fill, columns, rows or quarters from the menu bar",
-      "Draw your own layouts on a grid",
-      "Set the gap between windows",
-      "Hold Shift to move a window freely",
+      "Choose one of five speeds or turn on Boost",
+      "Dim the light, enable sleep mode or set a shutoff timer",
+      "Adjust the fan from the Mac menu bar or Windows system tray",
+      "See how many devices are connected to the fan",
+    ],
+    category: "Cross-platform app",
+    year: "2026",
+    platforms: ["macOS", "Windows", "Android", "iOS"],
+    stack: ["SwiftUI", "Java", "Electron"],
+    href: "https://github.com/mohan-codebase/atom-home",
+    linkLabel: "View source",
+    releaseUrl: "https://github.com/mohan-codebase/atom-home/releases/latest",
+    walkthrough: {
+      duration: 24,
+      width: 1280,
+      height: 720,
+      chapters: [
+        { start: 0, label: "Fan speed", description: "Open the speed slider and move the fan from speed 3 to 5." },
+        { start: 6, label: "Light", description: "Switch on the light in Settings and lower the brightness to 40%." },
+        { start: 12, label: "Timer", description: "Set the fan to turn off in two hours." },
+        {
+          start: 18,
+          label: "Colour",
+          description: "Choose Sage in Settings and return to the dial to see the new colour.",
+        },
+      ],
+    },
+    image: {
+      light: atomControl,
+      alt: "Atom Control showing the Renesa Elite speed dial on desktop, iPhone and Android",
+      fit: "full",
+    },
+    gallery: [
+      {
+        light: atomControlLight,
+        alt: "Desktop and iPhone fan controls in light mode",
+        fit: "full",
+        caption: "Speed dial in light mode",
+      },
+      {
+        light: atomControlSettings,
+        alt: "Atom Control settings for connectivity, lighting, timers and accent colours",
+        fit: "full",
+        caption: "Settings on Windows and iPhone",
+      },
+    ],
+    footnote:
+      "The walkthrough uses a simulated fan. Downloads are available for Mac, Windows and Android. The iPhone app builds from source in Xcode. This is an independent project with no affiliation to Atomberg.",
+  },
+  {
+    slug: "sense",
+    seoTitle: "Sense system monitor for the macOS menu bar",
+    title: "Sense",
+    summary: "Check your Mac’s performance from the menu bar.",
+    overview:
+      "Sense shows what’s keeping your Mac busy. Open the menu bar to check live readings, inspect a spike or find the processes using the most resources.",
+    features: [
+      "Track CPU, GPU, memory, storage, network traffic, temperature and battery",
+      "Hover over a chart to read a past value",
+      "Choose which readings appear in compact mode and set alerts",
+      "Keep readings and history on your Mac",
     ],
     category: "macOS app",
     year: "2026",
     platforms: ["macOS 13 or later"],
-    stack: [],
+    stack: ["Swift", "AppKit"],
+    href: "https://github.com/mohan-codebase/sense",
+    linkLabel: "View source",
+    releaseUrl: "https://github.com/mohan-codebase/sense/releases/latest",
+    walkthrough: {
+      duration: 24,
+      width: 960,
+      height: 600,
+      chapters: [
+        {
+          start: 0,
+          label: "Dashboard",
+          description: "Follow live network traffic and hover over the chart to inspect an earlier reading.",
+        },
+        {
+          start: 8,
+          label: "Memory",
+          description: "Expand Memory to see memory pressure and how your Mac is using RAM.",
+        },
+        {
+          start: 16,
+          label: "Compact mode",
+          description: "Turn on compact mode and choose which readings stay visible.",
+        },
+      ],
+    },
+    image: {
+      light: senseLight,
+      dark: senseDark,
+      alt: "Sense dashboard with network charts, battery health, temperature and memory usage",
+      fit: "device",
+    },
+  },
+  {
+    slug: "glint",
+    seoTitle: "Glint window snapping and layouts for macOS",
+    title: "Glint",
+    summary: "Snap Mac windows into custom layouts on each display.",
+    overview:
+      "Glint lets you arrange windows by dragging them to a screen edge, picking a zone from the menu bar or using the keyboard.",
+    features: [
+      "Snap windows into halves, quarters or a full display",
+      "Draw custom zones on a grid and set the gap between windows",
+      "Save a different layout for each display",
+      "Open the picker with a shortcut and choose a zone with the arrow keys",
+      "Hold Shift while dragging to skip snapping",
+    ],
+    category: "macOS app",
+    year: "2026",
+    platforms: ["macOS 13 or later"],
+    stack: ["Swift", "SwiftUI", "AppKit"],
     href: "https://github.com/mohan-codebase/glint",
     linkLabel: "View source",
+    releaseUrl: "https://github.com/mohan-codebase/glint/releases/latest",
+    walkthrough: {
+      duration: 32,
+      width: 1280,
+      height: 720,
+      chapters: [
+        { start: 0, label: "Setup", description: "Allow Accessibility access so Glint can move and resize windows." },
+        {
+          start: 8,
+          label: "Snap zones",
+          description: "Choose a zone from the menu bar to position the active window.",
+        },
+        {
+          start: 16,
+          label: "Drag to snap",
+          description: "Drag a window to the screen edge and release it inside the preview.",
+        },
+        { start: 24, label: "Layouts", description: "Draw zones on the grid and save a custom layout." },
+      ],
+    },
     image: {
       light: glint,
-      alt: "Glint menu-bar picker with fill, columns, rows and quarters zones",
+      alt: "Glint window picker with preset zones and a custom sidebar layout",
       fit: "device",
     },
     gallery: [
-      { light: glintSettings, alt: "Glint settings window", fit: "device", caption: "Settings" },
-      { light: glintEditor, alt: "Glint custom layout editor grid", fit: "device", caption: "Layout editor" },
+      {
+        light: glintSettings,
+        alt: "Glint settings for display layouts and the picker shortcut",
+        fit: "device",
+        caption: "Settings",
+      },
+      {
+        light: glintEditor,
+        alt: "A main window and sidebar drawn on the layout grid",
+        fit: "device",
+        caption: "Layout editor",
+      },
     ],
+  },
+  {
+    slug: "tokenbar",
+    seoTitle: "TokenBar for Claude Code and ChatGPT usage on Mac",
+    title: "TokenBar",
+    summary: "Check Claude Code and ChatGPT limits in the Mac menu bar.",
+    overview:
+      "TokenBar shows how much of each session and weekly allowance you’ve used and when it resets. Two menu bar rings let you check both providers while you work.",
+    features: [
+      "Check either provider on its own or follow both together",
+      "Switch between the percentage used and the percentage left",
+      "Refresh readings with Command-R and hover to see the exact reset time",
+      "Choose a menu bar icon and get an alert at 90% usage",
+    ],
+    category: "macOS app",
+    year: "2026",
+    platforms: ["macOS 13 or later"],
+    stack: ["Swift", "SwiftUI", "AppKit"],
+    note: "Private",
+    walkthrough: {
+      duration: 32,
+      width: 1280,
+      height: 720,
+      chapters: [
+        { start: 0, label: "Limits", description: "Check session and weekly usage for Claude Code and ChatGPT." },
+        {
+          start: 8,
+          label: "Refresh",
+          description: "Refresh the readings and hover over the update time to see their source.",
+        },
+        { start: 16, label: "Remaining", description: "Switch the panel to show how much of each allowance is left." },
+        { start: 24, label: "Menu bar", description: "Pick an icon style to compare both providers at a glance." },
+      ],
+    },
+    image: {
+      light: tokenBar,
+      alt: "TokenBar showing sample usage in dark mode and remaining limits in light mode",
+      fit: "full",
+    },
+    footnote: "The walkthrough and screenshots use sample readings.",
   },
   {
     slug: "ula",
@@ -175,63 +362,6 @@ export const featuredProjects: FeaturedProject[] = [
       alt: "Ula homepage",
       fit: "cover",
     },
-  },
-  {
-    slug: "sense",
-    title: "Sense",
-    summary: "Live CPU, memory, battery and network stats.",
-    overview: "A lightweight system monitor that keeps your device’s health in one glanceable place on Mac and iPhone.",
-    features: [
-      "Live CPU, GPU, memory and storage",
-      "Network, thermal and battery readings",
-      "Short history charts",
-      "Runs locally and sends nothing anywhere",
-    ],
-    category: "macOS app",
-    year: "2026",
-    platforms: ["macOS", "iOS"],
-    stack: [],
-    note: "Private",
-    image: {
-      light: senseLight,
-      dark: senseDark,
-      alt: "Sense system stats",
-      fit: "device",
-    },
-  },
-  {
-    slug: "atom-home",
-    seoTitle: "Atom Home: Smart fan control over local Wi‑Fi",
-    title: "Atom Home",
-    summary: "Controls a smart fan over local Wi‑Fi. No cloud.",
-    overview: "Control an Atomberg Renesa Elite fan from your own devices, without an account or the cloud.",
-    features: [
-      "Power, speed, light and sleep mode",
-      "Timers and brightness",
-      "Talks to the fan directly over local Wi‑Fi",
-      "Several devices can control one fan at once",
-    ],
-    category: "Cross-platform app",
-    year: "2026",
-    platforms: ["iOS", "Android", "macOS", "Windows"],
-    stack: [],
-    note: "Private",
-    image: {
-      light: atomHomeLight,
-      dark: atomHomeDark,
-      alt: "Atom Home on iPhone",
-      fit: "device",
-    },
-    gallery: [
-      {
-        light: atomHomeAndroidLight,
-        dark: atomHomeAndroidDark,
-        alt: "Atom Home on Android showing fan speed 2",
-        fit: "device",
-        caption: "Android",
-      },
-    ],
-    footnote: "Unofficial project, not affiliated with Atomberg.",
   },
 ];
 
@@ -259,17 +389,8 @@ export const moreProjects: Project[] = [
     linkLabel: "Visit site",
   },
   {
-    title: "TokenBar",
-    summary: "AI usage limits in the menu bar.",
-    category: "macOS app",
-    year: "2026",
-    platforms: ["macOS"],
-    stack: [],
-    note: "Private",
-  },
-  {
     title: "Isaiora",
-    summary: "Offline music player with FLAC support.",
+    summary: "Play local music offline, including lossless FLAC files.",
     category: "Cross-platform app",
     year: "2026",
     platforms: ["Android", "iOS", "macOS", "Windows"],
@@ -278,7 +399,7 @@ export const moreProjects: Project[] = [
   },
   {
     title: "Portable Browser",
-    summary: "Minimal browser with ad blocking.",
+    summary: "Browse with built-in ad blocking, bookmark shortcuts and a desktop site mode.",
     category: "Browser",
     year: "2026",
     platforms: ["Android", "macOS"],

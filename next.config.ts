@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Errors still surface in dev; this only hides the floating badge that sits over page content.
   devIndicators: false,
+  async redirects() {
+    return [{ source: "/projects/atom-home/:path*", destination: "/projects/atom-control/:path*", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

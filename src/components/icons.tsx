@@ -70,3 +70,45 @@ export function ArrowLeft(props: IconProps) {
     </svg>
   );
 }
+
+export function Play(props: IconProps) {
+  return (
+    <svg {...base} fill="currentColor" stroke="none" {...props}>
+      <path d="M4 2.1a.7.7 0 0 1 1.06-.6l9 5.9a.72.72 0 0 1 0 1.2l-9 5.9A.7.7 0 0 1 4 13.9z" />
+    </svg>
+  );
+}
+
+export function Pause(props: IconProps) {
+  return (
+    <svg {...base} fill="currentColor" stroke="none" {...props}>
+      <rect x="3" y="2" width="3.5" height="12" rx=".8" />
+      <rect x="9.5" y="2" width="3.5" height="12" rx=".8" />
+    </svg>
+  );
+}
+
+export function Skip(props: IconProps) {
+  return (
+    <svg {...base} fill="currentColor" stroke="none" {...props}>
+      <path d="M2.5 3a.5.5 0 0 1 .77-.42l7.6 5a.5.5 0 0 1 0 .84l-7.6 5A.5.5 0 0 1 2.5 13z" />
+      <rect x="11.5" y="2.5" width="2" height="11" rx=".6" />
+    </svg>
+  );
+}
+
+export function Expand(props: IconProps) {
+  return (
+    <svg {...base} strokeWidth={1.5} {...props}>
+      <path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" />
+    </svg>
+  );
+}
+
+export function Minimize(props: IconProps) {
+  return (
+    <svg {...base} strokeWidth={1.5} {...props}>
+      <path d="M6 2v4H2m12 0h-4V2m0 12v-4h4M2 10h4v4" />
+    </svg>
+  );
+}

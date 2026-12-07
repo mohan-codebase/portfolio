@@ -5,7 +5,7 @@ import { cn, space, stagger } from "@/lib/ui";
 
 import { buttonClasses, ButtonLabel } from "../button";
 import { ArrowUpRight } from "../icons";
-import { ProjectVisual } from "../project-visual";
+import { ProjectPreview } from "../project-visual";
 import { Section } from "../section";
 
 /**
@@ -50,17 +50,11 @@ function ProjectTitle({
   );
 }
 
-/** Full-width showcase: the screenshot, then centred details underneath. */
+/** Keep walkthrough controls above the card link. */
 function FeaturedProject({ project, index }: { project: Featured; index: number }) {
-  const isDevice = project.image?.fit === "device";
   return (
     <article className="group relative mx-auto max-w-6xl">
-      <ProjectVisual
-        image={project.image}
-        priority={index === 0}
-        sizes={isDevice ? "(min-width: 1024px) 420px, 60vw" : "(min-width: 1200px) 1152px, 100vw"}
-        frameClassName={isDevice ? "aspect-[4/5] items-end sm:aspect-[16/9]" : "aspect-[16/9]"}
-      />
+      <ProjectPreview project={project} priority={index === 0} />
 
       <div className="mt-8 flex flex-col items-center sm:mt-10" data-reveal>
         <p className="label text-muted">
