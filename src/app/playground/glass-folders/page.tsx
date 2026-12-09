@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import GlassFolderCardsDemo from "@/components/glass-folder-cards-demo";
 
@@ -8,10 +7,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** A local-only preview of the glass folder component. Production builds answer with a 404. */
+/** A preview of the glass folder component. Reachable by link, kept out of search results. */
 export default function GlassFoldersPlayground() {
-  if (process.env.NODE_ENV === "production") notFound();
-
   return (
     <main id="main">
       <GlassFolderCardsDemo />
