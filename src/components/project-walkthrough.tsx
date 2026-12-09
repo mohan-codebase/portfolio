@@ -25,6 +25,10 @@ export function ProjectWalkthrough({ slug, title, tour }: { slug: string; title:
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState(false);
+  // On touch screens there is no hover, so a tap reveals the button for a moment.
+  const [revealed, setRevealed] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastPointer = useRef("mouse");
   const base = `/walkthroughs/${slug}`;
   const active = Math.max(
     0,
@@ -87,6 +91,19 @@ export function ProjectWalkthrough({ slug, title, tour }: { slug: string; title:
     };
   }, []);
 
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
+
+  function reveal() {
+    setRevealed(true);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setRevealed(false), 2500);
+  }
+
+  function hide() {
+    clearTimeout(hideTimer.current);
+    setRevealed(false);
+  }
+
   function togglePlayback() {
     const video = videoRef.current;
     if (!video) return;
@@ -105,7 +122,7 @@ export function ProjectWalkthrough({ slug, title, tour }: { slug: string; title:
   return (
     <figure className="relative z-20 mx-auto max-w-4xl text-center">
       <div className="overflow-hidden rounded-2xl bg-[#141414] text-white">
-        <div className="relative">
+        <div className="group/player relative">
           <video
             ref={videoRef}
             aria-label={`${title} walkthrough`}
@@ -134,16 +151,29 @@ export function ProjectWalkthrough({ slug, title, tour }: { slug: string; title:
                 tabIndex={-1}
                 aria-hidden="true"
                 className="absolute inset-0 cursor-pointer"
-                onClick={togglePlayback}
+                onPointerDown={(event) => (lastPointer.current = event.pointerType)}
+                onClick={() => {
+                  if (lastPointer.current !== "touch") togglePlayback();
+                  else if (revealed) hide();
+                  else reveal();
+                }}
               />
               <button
                 type="button"
-                className="absolute bottom-3 left-3 inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-lg hover:bg-white/85 focus-visible:outline-white sm:bottom-4 sm:left-4"
+                className={cn(
+                  "absolute top-1/2 left-1/2 inline-flex size-14 -translate-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-lg transition-opacity duration-200 hover:bg-white/85 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-white sm:size-16",
+                  "group-hover/player:pointer-events-auto group-hover/player:opacity-100",
+                  revealed ? "opacity-100" : "pointer-events-none opacity-0",
+                )}
                 aria-label={`${playLabel} ${title} walkthrough`}
                 title={playLabel}
-                onClick={togglePlayback}
+                onPointerDown={(event) => (lastPointer.current = event.pointerType)}
+                onClick={() => {
+                  togglePlayback();
+                  if (lastPointer.current === "touch") reveal();
+                }}
               >
-                {playing ? <Pause className="size-5" /> : <Play className="size-5" />}
+                {playing ? <Pause className="size-6" /> : <Play className="size-6" />}
               </button>
             </>
           )}
